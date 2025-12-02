@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Planes de Alimentación - Microservicio</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: system-ui, sans-serif;
+    }
+
+    header {
+      background: #f5f5f5;
+      padding: 20px;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    header img {
+      width: 100px;
+      height: auto;
+    }
+
+    header .title-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    header span {
+      font-size: 14px;
+      color: #555;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    label {
+      font-size: 13px;
+      margin-top: 12px;
+      display: block;
+      color: #444;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #bbb;
+      border-radius: 8px;
+      margin-top: 5px;
+      font-size: 14px;
+      background: #fff;
+      color: #000;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: 2px solid #4a90e2;
+      border-color: #4a90e2;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 12px;
+      background: #4a90e2;
+      color: white;
+      transition: 0.2s;
+    }
+
+    button:hover { opacity: 0.8; }
+
+    button.secondary { background: #777; }
+
+    button.danger { background: #e74c3c; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #f2f2f2;
+      font-size: 13px;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .msg.ok { color: green; }
+    .msg.err { color: red; }
+    .msg.warn { color: orange; }
+
+    /* ==========================
+       ✅ COLORES PARA STATUS TABLA
+       ========================== */
+    .status-activo {
+      color: #28a745; /* verde */
+      font-weight: 700;
+    }
+
+    .status-progreso {
+      color: #e6a700; /* amarillo */
+      font-weight: 700;
+    }
+
+    .status-inactivo {
+      color: #d93025; /* rojo */
+      font-weight: 700;
+    }
+
+    /* ==========================
+       ✅ COLORES PARA SELECT
+       ========================== */
+    .select-activo {
+      background-color: #d4f8d4;
+      color: #207b20;
+      font-weight: 600;
+    }
+
+    .select-progreso {
+      background-color: #fff4cc;
+      color: #b38700;
+      font-weight: 600;
+    }
+
+    .select-inactivo {
+      background-color: #ffd6d6;
+      color: #b71c1c;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="logo_udg.png" alt="Logo UDG">
+  <div class="title-box">
+    <h1>Universidad de Guadalajara</h1>
+    <span>Microservicio de Planes de Alimentación</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- FORMULARIO -->
+  <section class="card">
+    <h2>Crear / Actualizar Plan</h2>
+
+    <label>ID (solo actualizar)</label>
+    <input id="id"/>
+
+    <label>Nombre</label>
+    <input id="nombre"/>
+
+    <label>Descripción</label>
+    <textarea id="descripcion"></textarea>
+
+    <div class="row">
+      <div>
+        <label>Calorías por día</label>
+        <input id="caloriasPorDia" type="number"/>
+      </div>
+      <div>
+        <label>Duración en días</label>
+        <input id="duracionEnDias" type="number"/>
+      </div>
+    </div>
+
+    <label>User ID</label>
+    <input id="userId"/>
+
+    <label>Status</label>
+    <select id="status">
+      <option value="ACTIVO">ACTIVO</option>
+      <option value="EN PROGRESO">EN PROGRESO</option>
+      <option value="INACTIVO">INACTIVO</option>
+    </select>
+
+    <button id="btnCrear">Crear</button>
+    <button class="secondary" id="btnActualizar">Actualizar</button>
+    <button class="secondary" id="btnLimpiar">Limpiar</button>
+
+    <div id="msgForm" class="msg"></div>
+  </section>
+
+  <!-- LISTADO -->
+  <section class="card">
+    <h2>Planes guardados</h2>
+
+    <div style="display:flex; gap:10px;">
+      <button id="btnListar">Listar</button>
+      <input id="buscarId" style="flex:1;" placeholder="Buscar por ID"/>
+      <button class="secondary" id="btnBuscar">Buscar</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre / Desc</th>
+          <th>Calorías</th>
+          <th>Días</th>
+          <th>User</th>
+          <th>Status</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+
+    <div id="msgList" class="msg"></div>
+  </section>
+
+</main>
+
+<script>
+  const API_BASE = "http://localhost:8091/api/v1/customers";
+  const $ = id => document.getElementById(id);
+  const tbody = $("tbody");
+  const msgForm = $("msgForm");
+  const msgList = $("msgList");
+
+  function setMsg(el, text, type=""){ el.textContent=text; el.className="msg "+type; }
+
+  function getPayload(){
+    return {
+      id: $("id").value || null,
+      nombre: $("nombre").value,
+      descripcion: $("descripcion").value,
+      caloriasPorDia: Number($("caloriasPorDia").value),
+      duracionEnDias: Number($("duracionEnDias").value),
+      userId: $("userId").value,
+      status: $("status").value
+    };
+  }
+
+  /* ==========================
+     ✅ STATUS EN TABLA (clase)
+     ========================== */
+  function getStatusClass(status) {
+    if (!status) return "";
+    status = status.toUpperCase();
+
+    if (status === "ACTIVO") return "status-activo";
+    if (status === "EN PROGRESO") return "status-progreso";
+    if (status === "INACTIVO") return "status-inactivo";
+    return "";
+  }
+
+  /* ==========================
+     ✅ STATUS EN SELECT (color)
+     ========================== */
+  function actualizarColorSelect() {
+    const select = $("status");
+    const valor = select.value.toUpperCase();
+
+    select.classList.remove("select-activo", "select-progreso", "select-inactivo");
+
+    if (valor === "ACTIVO") select.classList.add("select-activo");
+    else if (valor === "EN PROGRESO") select.classList.add("select-progreso");
+    else if (valor === "INACTIVO") select.classList.add("select-inactivo");
+  }
+
+  async function crear(){
+    setMsg(msgForm,"Creando...","warn");
+    const payload = getPayload();
+    payload.id = null;
+
+    const res = await fetch(API_BASE,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    const id = await res.text();
+    setMsg(msgForm,"Plan creado: "+id,"ok");
+    listar();
+  }
+
+  async function actualizar(){
+    setMsg(msgForm,"Actualizando...","warn");
+    const payload = getPayload();
+    if(!payload.id) return setMsg(msgForm,"Ingresa un ID","warn");
+
+    await fetch(API_BASE,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+
+    setMsg(msgForm,"Actualizado","ok");
+    listar();
+  }
+
+  async function listar(){
+    const res = await fetch(API_BASE);
+    const list = await res.json();
+    render(list);
+    setMsg(msgList,list.length+" planes cargados","ok");
+  }
+
+  async function buscar(){
+    const id = $("buscarId").value;
+    if(!id) return setMsg(msgList,"Escribe un ID","warn");
+
+    const res = await fetch(API_BASE+"/"+id);
+    if(!res.ok) return setMsg(msgList,"No encontrado","err");
+
+    render([await res.json()]);
+    setMsg(msgList,"Encontrado","ok");
+  }
+
+  async function eliminar(id){
+    if(!confirm("¿Eliminar plan?")) return;
+    await fetch(API_BASE+"/"+id,{method:"DELETE"});
+    listar();
+  }
+
+  function render(list){
+    tbody.innerHTML = list.map(p=>`
+      <tr>
+        <td>${p.id}</td>
+        <td><b>${p.nombre}</b><br><span style="color:#555">${p.descripcion}</span></td>
+        <td>${p.caloriasPorDia}</td>
+        <td>${p.duracionEnDias}</td>
+        <td>${p.userId}</td>
+        <td class="${getStatusClass(p.status)}">${p.status}</td>
+        <td>
+          <button onclick='(${fillForm})(${JSON.stringify(p)})'>Editar</button>
+          <button class="danger" onclick="eliminar('${p.id}')">Eliminar</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function fillForm(p){
+    $("id").value = p.id;
+    $("nombre").value = p.nombre;
+    $("descripcion").value = p.descripcion;
+    $("caloriasPorDia").value = p.caloriasPorDia;
+    $("duracionEnDias").value = p.duracionEnDias;
+    $("userId").value = p.userId;
+    $("status").value = p.status;
+    actualizarColorSelect(); // ✅ refresca color al editar
+  }
+
+  $("btnCrear").onclick = crear;
+  $("btnActualizar").onclick = actualizar;
+  $("btnListar").onclick = listar;
+  $("btnBuscar").onclick = buscar;
+  $("btnLimpiar").onclick = () => location.reload();
+
+  $("status").addEventListener("change", actualizarColorSelect);
+
+  actualizarColorSelect(); // ✅ color al iniciar
+  listar();
+</script>
+
+</body>
+</html>
